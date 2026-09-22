@@ -34,6 +34,20 @@ The database is an array of records with a nonempty `word` string. The example p
 
 Workers can share these files. Writes use lock files and atomic replacement, so simultaneous observations don't overwrite one another. Use copies if you want an experimental run to leave the bundled data alone.
 
+## Reading the logs
+
+Each worker reports its bot number and session number, so you can follow reconnects without mixing up clients. Lines look like this:
+
+```text
+12:34:56 [Bot 01] [Session 2] Joined lobby 'ROOM'.
+12:34:57 [Bot 01] [Session 2] Guessed 'cat' for hint 'c_t' (turn 3).
+12:34:58 [Bot 01] [Session 2] Correct! The answer was 'cat'.
+```
+
+The logs cover player joins and departures, chat, successful sends, close guesses, answer counts, learned words, turn and round endings, match placement, and why a worker leaves or reconnects. A sent guess means the socket write completed; the separate correct-answer message comes from the server result.
+
+A single worker also prints hints and remaining candidate counts. Those summaries are quiet when you run multiple workers. Colors are enabled in a terminal and omitted when output is redirected. Set `NO_COLOR` to disable them.
+
 ## Worker behavior
 
 A worker leaves when it's assigned to draw, alone in a room, or targeted by a vote-kick. Guess tasks are cancelled when the turn ends or the worker leaves. New hints and close guesses affect candidate selection.
